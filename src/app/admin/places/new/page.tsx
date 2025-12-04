@@ -20,6 +20,9 @@ type PlaceForm = {
   latitude: string;
   longitude: string;
   facilities: string;
+  contactPhone: string;
+  instagram: string;
+  website: string;
 };
 
 export default function NewPlacePage() {
@@ -34,15 +37,15 @@ export default function NewPlacePage() {
     latitude: "",
     longitude: "",
     facilities: "",
+    contactPhone: "",
+    instagram: "",
+    website: "",
   });
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  function handleChange(
-    field: keyof PlaceForm,
-    value: string
-  ) {
+  function handleChange(field: keyof PlaceForm, value: string) {
     setForm((prev) => ({
       ...prev,
       [field]: value,
@@ -64,6 +67,9 @@ export default function NewPlacePage() {
         latitude: form.latitude ? Number(form.latitude) : null,
         longitude: form.longitude ? Number(form.longitude) : null,
         facilities: form.facilities || null,
+        contact_phone: form.contactPhone || null,
+        instagram: form.instagram || null,
+        website: form.website || null,
       });
 
       if (error) {
@@ -83,7 +89,7 @@ export default function NewPlacePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white px-4 md:px-10 lg:px-16 py-10">
+    <main className="min-h-screen text-white px-4 md:px-10 lg:px-16 py-10">
       {/* Back */}
       <button
         type="button"
@@ -112,127 +118,203 @@ export default function NewPlacePage() {
           onSubmit={handleSubmit}
           className="space-y-6 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl px-5 py-6 md:px-8 md:py-7"
         >
-          {/* Nama + Tipe */}
-          <div className="grid gap-4 md:grid-cols-[1.6fr,0.9fr]">
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Nama Tempat
-              </label>
-              <input
-                type="text"
-                value={form.name}
-                onChange={(e) => handleChange("name", e.target.value)}
-                required
-                placeholder="Contoh: PowerFit Tasikmalaya"
-                className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+          <div className="space-y-6">
+            {/* Informasi Utama */}
+            <div className="rounded-2xl border border-white/10 bg-slate-900/40 px-4 py-5 md:px-6 md:py-6 space-y-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-400/70">
+                  Informasi Utama
+                </p>
+                <p className="text-sm text-slate-400">Nama, tipe, alamat, dan deskripsi singkat.</p>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-[1.6fr,0.9fr]">
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                    Nama Tempat
+                  </label>
+                  <input
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => handleChange("name", e.target.value)}
+                    required
+                    placeholder="Contoh: PowerFit Tasikmalaya"
+                    className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                    Tipe
+                  </label>
+                  <select
+                    value={form.type}
+                    onChange={(e) =>
+                      handleChange("type", e.target.value as PlaceForm["type"])
+                    }
+                    className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+                  >
+                    <option value="gym">Gym</option>
+                    <option value="pilates">Pilates</option>
+                    <option value="both">Gym & Pilates</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                  Alamat Lengkap
+                </label>
+                <textarea
+                  value={form.address}
+                  onChange={(e) => handleChange("address", e.target.value)}
+                  required
+                  rows={2}
+                  placeholder="Contoh: Jl. Contoh Raya No. 10, Tasikmalaya"
+                  className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 resize-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                  Deskripsi Singkat
+                </label>
+                <textarea
+                  value={form.description}
+                  onChange={(e) => handleChange("description", e.target.value)}
+                  rows={3}
+                  placeholder="Ceritakan fasilitas utama, suasana, atau keunggulan tempat ini."
+                  className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 resize-none"
+                />
+              </div>
+            </div>
+
+            {/* Harga & Koordinat */}
+            <div className="rounded-2xl border border-white/10 bg-slate-900/40 px-4 py-5 md:px-6 md:py-6 space-y-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-400/70">
+                  Harga & Koordinat
+                </p>
+                <p className="text-sm text-slate-400">
+                  Opsional, tapi berguna agar pengguna tahu estimasi biaya dan posisi di peta.
+                </p>
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2 md:col-span-1">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                    Rentang Harga
+                  </label>
+                  <input
+                    type="text"
+                    value={form.priceRange}
+                    onChange={(e) => handleChange("priceRange", e.target.value)}
+                    placeholder="Contoh: 150k - 400k / bulan"
+                    className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                    Latitude (opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.latitude}
+                    onChange={(e) => handleChange("latitude", e.target.value)}
+                    placeholder="-7.350xxx"
+                    className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                    Longitude (opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.longitude}
+                    onChange={(e) => handleChange("longitude", e.target.value)}
+                    placeholder="108.21xxx"
+                    className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Kontak & Sosial */}
+            <div className="rounded-2xl border border-white/10 bg-slate-900/40 px-4 py-5 md:px-6 md:py-6 space-y-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-400/70">
+                  Kontak & Sosial
+                </p>
+                <p className="text-sm text-slate-400">
+                  Bantu calon member menghubungi tempat ini dengan mudah.
+                </p>
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                    Nomor Kontak
+                  </label>
+                  <input
+                    type="text"
+                    value={form.contactPhone}
+                    onChange={(e) => handleChange("contactPhone", e.target.value)}
+                    placeholder="Contoh: +62 812-xxxx-xxxx"
+                    className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                    Instagram
+                  </label>
+                  <input
+                    type="text"
+                    value={form.instagram}
+                    onChange={(e) => handleChange("instagram", e.target.value)}
+                    placeholder="@fitfindtasik atau https://instagram.com/..."
+                    className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                    Website
+                  </label>
+                  <input
+                    type="text"
+                    value={form.website}
+                    onChange={(e) => handleChange("website", e.target.value)}
+                    placeholder="https://contoh.co.id"
+                    className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+                  />
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Link boleh pakai format @username atau URL penuh. Kamu bisa isi salah satu saja.
+              </p>
+            </div>
+
+            {/* Fasilitas */}
+            <div className="rounded-2xl border border-white/10 bg-slate-900/40 px-4 py-5 md:px-6 md:py-6 space-y-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-400/70">
+                  Fasilitas (opsional)
+                </p>
+                <p className="text-sm text-slate-400">
+                  Pisahkan dengan koma atau baris baru untuk mempermudah parsing.
+                </p>
+              </div>
+              <textarea
+                value={form.facilities}
+                onChange={(e) => handleChange("facilities", e.target.value)}
+                rows={3}
+                placeholder="Contoh: Parkir luas, Locker, Shower, Personal Trainer, Kelas Zumba"
+                className="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 resize-none"
               />
+              <p className="text-[11px] text-slate-500">
+                Saat ini disimpan sebagai teks biasa, nanti bisa dikembangkan menjadi list terstruktur.
+              </p>
             </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Tipe
-              </label>
-              <select
-                value={form.type}
-                onChange={(e) =>
-                  handleChange("type", e.target.value as PlaceForm["type"])
-                }
-                className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
-              >
-                <option value="gym">Gym</option>
-                <option value="pilates">Pilates</option>
-                <option value="both">Gym & Pilates</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Alamat */}
-          <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Alamat Lengkap
-            </label>
-            <textarea
-              value={form.address}
-              onChange={(e) => handleChange("address", e.target.value)}
-              required
-              rows={2}
-              placeholder="Contoh: Jl. Contoh Raya No. 10, Tasikmalaya"
-              className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 resize-none"
-            />
-          </div>
-
-          {/* Deskripsi */}
-          <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Deskripsi Singkat
-            </label>
-            <textarea
-              value={form.description}
-              onChange={(e) => handleChange("description", e.target.value)}
-              rows={3}
-              placeholder="Ceritakan fasilitas utama, suasana, atau keunggulan tempat ini."
-              className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 resize-none"
-            />
-          </div>
-
-          {/* Price range + koordinat */}
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="space-y-2 md:col-span-1">
-              <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Rentang Harga
-              </label>
-              <input
-                type="text"
-                value={form.priceRange}
-                onChange={(e) => handleChange("priceRange", e.target.value)}
-                placeholder="Contoh: 150k - 400k / bulan"
-                className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Latitude (opsional)
-              </label>
-              <input
-                type="text"
-                value={form.latitude}
-                onChange={(e) => handleChange("latitude", e.target.value)}
-                placeholder="-7.350xxx"
-                className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Longitude (opsional)
-              </label>
-              <input
-                type="text"
-                value={form.longitude}
-                onChange={(e) => handleChange("longitude", e.target.value)}
-                placeholder="108.21xxx"
-                className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
-              />
-            </div>
-          </div>
-
-          {/* Fasilitas */}
-          <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Fasilitas (opsional)
-            </label>
-            <textarea
-              value={form.facilities}
-              onChange={(e) => handleChange("facilities", e.target.value)}
-              rows={3}
-              placeholder="Contoh: Parkir luas, Locker, Shower, Personal Trainer, Kelas Zumba"
-              className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 resize-none"
-            />
-            <p className="text-[11px] text-slate-400">
-              Nanti bisa kamu simpan sebagai teks biasa dulu. Kalau mau, ke depan
-              bisa diubah jadi format JSON (list fasilitas).
-            </p>
           </div>
 
           {/* Error */}

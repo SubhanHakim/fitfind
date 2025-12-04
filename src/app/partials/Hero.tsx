@@ -13,7 +13,7 @@ export default function Hero() {
       }}
     >
       {/* overlay for contrast */}
-      <div className="absolute inset-0 bg-black/60 pointer-events-none" />
+      <div className="absolute inset-0 bg-neutral-900/60 pointer-events-none" />
 
       <div className="relative w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <div className="flex flex-col items-center text-center">

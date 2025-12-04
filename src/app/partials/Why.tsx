@@ -21,7 +21,7 @@ const WHY_POINTS = [
 
 export default function Why() {
     return (
-        <section className="mt-16 md:mt-20 px-4 md:px-8 lg:px-16 py-12">
+        <section id="why" className="mt-16 md:mt-20 px-4 md:px-8 lg:px-16 py-12">
             <div className="max-w-5xl mx-auto text-center mb-8">
                 <h2 className="text-2xl md:text-3xl font-bold text-white">
                     Kenapa Pakai FitFind Tasik?

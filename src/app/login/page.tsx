@@ -37,7 +37,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
+    <div className="min-h-screen flex items-center justify-center text-white">
       <form
         onSubmit={handleLogin}
         className="w-full max-w-sm bg-slate-900/80 p-6 rounded-xl space-y-4"

@@ -187,14 +187,14 @@ export default function ManageMembershipPage({ params }: PageProps) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <main className="min-h-screen text-white flex items-center justify-center">
         <p>Memuat data membership...</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white px-4 md:px-10 lg:px-16 py-10">
+    <main className="min-h-screen text-white px-4 md:px-10 lg:px-16 py-10">
       {/* Back */}
       <button
         type="button"

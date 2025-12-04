@@ -58,7 +58,8 @@ export default async function Product() {
     media ( id, type, url, caption ),
     membership_plans ( id, name, price, billing_period )
   `)
-        .order("name", { ascending: true });
+        .order("name", { ascending: true })
+        .limit(3);
     if (error) {
         console.error("SUPABASE ERROR:", error.message);
     }
@@ -74,6 +75,7 @@ export default async function Product() {
                 <p className="mt-3 max-w-xl text-sm md:text-base text-gray-200">
                     Jelajahi gym dan studio pilates pilihan lengkap dengan foto, fasilitas, dan harga membership yang transparan.
                 </p>
+
             </div>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {places?.map((place: Place) => {
@@ -82,24 +84,27 @@ export default async function Product() {
 
                     return (
                         <Link href={`/places/${place.id}`} key={place.id}>
-                            <div    
-                                className="group rounded-3xl bg-white/10 border border-white/15 shadow-[0_18px_45px_rgba(15,23,42,0.55)] backdrop-blur-xl px-5 pt-5 pb-6 flex-col gap-8 transition-shadow duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_65px_rgba(15,23,42,0.9)] cursor-pointer "
+                            <div
+                                className="group rounded-3xl bg-white/10 border border-white/15 shadow-[0_18px_45px_rgba(15,23,42,0.55)] 
+                             backdrop-blur-xl px-5 pt-5 pb-6 flex flex-col gap-4 
+                             transition-transform transition-shadow duration-300 
+                             hover:-translate-y-1.5 hover:shadow-[0_26px_65px_rgba(15,23,42,0.9)] cursor-pointer"
                             >
                                 {/* IMAGE */}
-                                <div className="relative rounded-2xl bg-slate-900/40 overflow-hidden aspect-4/3">
+                                <div className="relative rounded-2xl bg-slate-900/40 overflow-hidden aspect-[4/3]">
                                     <Image
                                         src={cover}
                                         alt={place.name}
                                         width={400}
                                         height={300}
-                                        className=" h-full w-full object-cover transition-transform duration-500group-hover:scale-105"
+                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                     />
 
-                                    <div className="absolute inset-0 bg-linear-to-t from-black/40 via-black/10 to-transparent" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
 
                                     {/* BADGE */}
                                     <div className="absolute top-4 right-4">
-                                        <span className="rounded-full bg-emerald-300/95 text-emerald-900 text-sm font-bold px-4 py-1 shadow">
+                                        <span className="rounded-full bg-emerald-300/95 text-emerald-900 text-xs md:text-sm font-bold px-4 py-1 shadow">
                                             {place.type === "gym"
                                                 ? "Gym"
                                                 : place.type === "pilates"
@@ -115,29 +120,38 @@ export default async function Product() {
                                         <h3 className="text-lg md:text-xl font-bold text-white leading-snug line-clamp-2">
                                             {place.name}
                                         </h3>
-
-                                        <p className="text-sm md:text-base text-gray-300 line-clamp-1">
+                                        <p className="text-xs md:text-sm text-gray-300 line-clamp-1">
                                             {place.address}
                                         </p>
                                     </div>
 
                                     <div className="text-right">
-                                        <p className="text-lg md:text-xl font-extrabold text-emerald-300">
+                                        <p className="text-base md:text-lg font-extrabold text-emerald-300">
                                             {minPrice ? `Rp ${minPrice.toLocaleString("id-ID")}` : "—"}
                                         </p>
+                                        <p className="text-[11px] text-slate-400">Mulai dari</p>
                                     </div>
                                 </div>
 
-                                {/* RATING */}
-                                <div className="flex items-center gap-2 text-base text-emerald-300">
-                                    <span className="text-emerald-400 text-lg">★</span>
+                                {/* RATING (dummy) */}
+                                <div className="flex items-center gap-2 text-xs md:text-sm text-emerald-300">
+                                    <span className="text-emerald-400 text-base">★</span>
                                     <span className="font-semibold">4.9</span>
-                                    <span className="text-gray-400 text-sm">(120+ review)</span>
+                                    <span className="text-gray-400 text-xs">(120+ review)</span>
                                 </div>
                             </div>
                         </Link>
                     );
                 })}
+            </div>
+            <div className="flex justify-center mt-12">
+                <Link
+                    href="/places"
+                    className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-7 py-3 text-sm md:text-base font-semibold text-white backdrop-blur-md transition hover:bg-white/20 hover:border-emerald-400"
+                >
+                    <span>Lihat Semua Tempat</span>
+                    <span className="transition group-hover:translate-x-1">→</span>
+                </Link>
             </div>
         </main>
     );

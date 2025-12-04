@@ -7,9 +7,9 @@ import Button from "./Button";
 
 const menuItems = [
   { name: "Beranda", link: "/" },
-  { name: "Tentang", link: "/about" },
-  { name: "Tempat", link: "/services" },
-  { name: "Kontak", link: "/contact" },
+  { name: "Tempat", link: "/places" },
+  { name: "Kenapa FitFind", link: "#why" },
+  { name: "Cara Kerja", link: "#how" },
 ];
 
 export default function Navbar() {

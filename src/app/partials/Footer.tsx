@@ -1,14 +1,16 @@
 import Link from 'next/link'
 import React from 'react'
+import Image from 'next/image'
+import Logi from "../assets/logo.png"
 
 export default function Footer() {
     return (
-        <footer className="mt-20 border-t border-white/10 bg-black/40 backdrop-blur-xl">
+        <footer className="mt-20 border-t border-white/10 bg-neutral-900/40 backdrop-blur-xl">
             <div className="max-w-6xl mx-auto px-6 py-12 grid gap-8 md:grid-cols-3 text-white">
 
                 {/* BRAND */}
                 <div className="space-y-3">
-                    <h3 className="text-lg font-bold text-emerald-300">FitFind Tasik</h3>
+                    <Image src={Logi} alt="FitFind Tasik Logo" width={150} height={50} />
                     <p className="text-sm text-gray-400 max-w-xs">
                         Platform pencarian gym & studio pilates di Kota Tasikmalaya untuk
                         membantu kamu menemukan tempat fitness terbaik dengan cepat dan mudah.

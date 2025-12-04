@@ -2,7 +2,7 @@
 
 import { useEffect, useState, FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { ArrowLeft, Loader2, Trash2, Upload, ImageIcon, Video, Quote } from "lucide-react";
+import { ArrowLeft, Loader2, Trash2, Upload, ImageIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -14,7 +14,7 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 type MediaRow = {
   id: string;
-  type: "photo" | "video" | "testimonial";
+  type: "photo";
   url: string | null;
   caption: string | null;
 };
@@ -22,8 +22,6 @@ type MediaRow = {
 type PageProps = {
   params: Promise<{ id: string }>;
 };
-
-type MediaType = "photo" | "video" | "testimonial";
 
 export default function ManageMediaPage({ params }: PageProps) {
   const router = useRouter();
@@ -33,7 +31,6 @@ export default function ManageMediaPage({ params }: PageProps) {
   const [mediaList, setMediaList] = useState<MediaRow[]>([]);
 
   // form state
-  const [mediaType, setMediaType] = useState<MediaType>("photo");
   const [file, setFile] = useState<File | null>(null);
   const [urlInput, setUrlInput] = useState("");
   const [caption, setCaption] = useState("");
@@ -76,6 +73,7 @@ export default function ManageMediaPage({ params }: PageProps) {
         .from("media")
         .select("id, type, url, caption")
         .eq("place_id", id)
+        .eq("type", "photo")
         .order("id", { ascending: false });
 
       if (mediaError) {
@@ -107,63 +105,44 @@ export default function ManageMediaPage({ params }: PageProps) {
     setErrorMsg(null);
 
     try {
+      if (!file && !urlInput.trim()) {
+        setErrorMsg("Isi file foto atau URL gambar terlebih dahulu.");
+        setSaving(false);
+        return;
+      }
+
       let finalUrl: string | null = null;
 
-      if (mediaType === "photo") {
-        // Foto: boleh upload file, boleh pakai URL eksternal
-        if (!file && !urlInput.trim()) {
-          setErrorMsg("Untuk foto, isi file atau URL terlebih dahulu.");
+      if (file) {
+        const fileExt = file.name.split(".").pop();
+        const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
+        const filePath = `${placeId}/${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("fitfind-media")
+          .upload(filePath, file);
+
+        if (uploadError) {
+          console.error(uploadError);
+          setErrorMsg("Gagal mengupload file ke storage.");
           setSaving(false);
           return;
         }
 
-        if (file) {
-          const fileExt = file.name.split(".").pop();
-          const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
-          const filePath = `${placeId}/${fileName}`;
+        const { data: publicUrlData } = supabase.storage
+          .from("fitfind-media")
+          .getPublicUrl(filePath);
 
-          const { error: uploadError } = await supabase.storage
-            .from("fitfind-media")
-            .upload(filePath, file);
-
-          if (uploadError) {
-            console.error(uploadError);
-            setErrorMsg("Gagal mengupload file ke storage.");
-            setSaving(false);
-            return;
-          }
-
-          const { data: publicUrlData } = supabase.storage
-            .from("fitfind-media")
-            .getPublicUrl(filePath);
-
-          finalUrl = publicUrlData.publicUrl;
-        } else {
-          finalUrl = urlInput.trim();
-        }
-      } else if (mediaType === "video") {
-        // Video: wajib URL (YouTube, mp4, dll)
-        if (!urlInput.trim()) {
-          setErrorMsg("Untuk video, URL wajib diisi.");
-          setSaving(false);
-          return;
-        }
-        finalUrl = urlInput.trim();
+        finalUrl = publicUrlData.publicUrl;
       } else {
-        // Testimonial: url opsional, caption wajib
-        if (!caption.trim()) {
-          setErrorMsg("Untuk testimonial, teks testimoni wajib diisi.");
-          setSaving(false);
-          return;
-        }
-        finalUrl = urlInput.trim() || null;
+        finalUrl = urlInput.trim();
       }
 
       const { data, error } = await supabase
         .from("media")
         .insert({
           place_id: placeId,
-          type: mediaType,
+          type: "photo",
           url: finalUrl,
           caption: caption || null,
         })
@@ -184,7 +163,6 @@ export default function ManageMediaPage({ params }: PageProps) {
       setFile(null);
       setUrlInput("");
       setCaption("");
-      setMediaType("photo");
 
       setSaving(false);
     } catch (err) {
@@ -222,14 +200,14 @@ export default function ManageMediaPage({ params }: PageProps) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <main className="min-h-screen text-white flex items-center justify-center">
         <p>Memuat data media...</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white px-4 md:px-10 lg:px-16 py-10">
+    <main className="min-h-screen text-white px-4 md:px-10 lg:px-16 py-10">
       {/* Back */}
       <button
         type="button"
@@ -249,7 +227,7 @@ export default function ManageMediaPage({ params }: PageProps) {
           Media untuk: {placeName || "Tanpa Nama"}
         </h1>
         <p className="mt-1 text-sm text-slate-300">
-          Kelola foto, video, dan testimonial untuk tempat ini.
+          Kelola galeri foto untuk tempat ini.
         </p>
       </header>
 
@@ -257,130 +235,52 @@ export default function ManageMediaPage({ params }: PageProps) {
         {/* FORM TAMBAH MEDIA */}
         <div className="rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl px-5 py-6 md:px-7 md:py-7">
           <h2 className="text-base md:text-lg font-semibold mb-4">
-            Tambah Media Baru
+            Tambah Foto Baru
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Jenis media */}
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Jenis Media
-              </label>
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setMediaType("photo")}
-                  className={`flex items-center justify-center gap-1 rounded-xl border px-3 py-2 ${
-                    mediaType === "photo"
-                      ? "border-emerald-400 bg-emerald-500/10 text-emerald-300"
-                      : "border-white/15 bg-slate-900/70 text-slate-200"
-                  }`}
-                >
-                  <ImageIcon className="w-4 h-4" />
-                  Foto
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMediaType("video")}
-                  className={`flex items-center justify-center gap-1 rounded-xl border px-3 py-2 ${
-                    mediaType === "video"
-                      ? "border-emerald-400 bg-emerald-500/10 text-emerald-300"
-                      : "border-white/15 bg-slate-900/70 text-slate-200"
-                  }`}
-                >
-                  <Video className="w-4 h-4" />
-                  Video
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMediaType("testimonial")}
-                  className={`flex items-center justify-center gap-1 rounded-xl border px-3 py-2 ${
-                    mediaType === "testimonial"
-                      ? "border-emerald-400 bg-emerald-500/10 text-emerald-300"
-                      : "border-white/15 bg-slate-900/70 text-slate-200"
-                  }`}
-                >
-                  <Quote className="w-4 h-4" />
-                  Testimonial
-                </button>
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                  Upload Foto
+                </label>
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-slate-900/60 px-3 py-4 text-xs text-slate-300 hover:border-emerald-400 hover:bg-slate-900 transition">
+                  <Upload className="w-4 h-4" />
+                  <span>
+                    Pilih file gambar (opsional) untuk di-upload ke storage Supabase
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) =>
+                      setFile(e.target.files?.[0] ? e.target.files[0] : null)
+                    }
+                  />
+                </label>
+                {file && (
+                  <p className="text-[11px] text-emerald-300">
+                    File dipilih: <b>{file.name}</b>
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                  atau URL Gambar
+                </label>
+                <input
+                  type="text"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  placeholder="https://contoh.com/gambar.jpg"
+                  className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
+                />
+                <p className="text-[11px] text-slate-400">
+                  Isi salah satu: upload file <b>atau</b> masukkan URL gambar.
+                </p>
               </div>
             </div>
-
-            {/* Input file / URL tergantung jenis */}
-            {mediaType === "photo" && (
-              <div className="space-y-3">
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                    Upload Foto (opsional)
-                  </label>
-                  <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-slate-900/60 px-3 py-4 text-xs text-slate-300 hover:border-emerald-400 hover:bg-slate-900 transition">
-                    <Upload className="w-4 h-4" />
-                    <span>
-                      Pilih file gambar untuk di-upload ke storage Supabase
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) =>
-                        setFile(e.target.files?.[0] ? e.target.files[0] : null)
-                      }
-                    />
-                  </label>
-                  {file && (
-                    <p className="text-[11px] text-emerald-300">
-                      File dipilih: <b>{file.name}</b>
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                    atau URL Gambar (opsional)
-                  </label>
-                  <input
-                    type="text"
-                    value={urlInput}
-                    onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="https://contoh.com/gambar.jpg"
-                    className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
-                  />
-                  <p className="text-[11px] text-slate-400">
-                    Isi salah satu: upload file <b>atau</b> masukkan URL gambar.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {mediaType === "video" && (
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                  URL Video
-                </label>
-                <input
-                  type="text"
-                  value={urlInput}
-                  onChange={(e) => setUrlInput(e.target.value)}
-                  placeholder="Contoh: link YouTube atau file .mp4"
-                  className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
-                />
-              </div>
-            )}
-
-            {mediaType === "testimonial" && (
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                  (Opsional) URL atau sumber
-                </label>
-                <input
-                  type="text"
-                  value={urlInput}
-                  onChange={(e) => setUrlInput(e.target.value)}
-                  placeholder="Contoh: link IG, TikTok, atau kosongkan saja"
-                  className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
-                />
-              </div>
-            )}
 
             {/* Caption / deskripsi */}
             <div className="space-y-2">
@@ -391,11 +291,7 @@ export default function ManageMediaPage({ params }: PageProps) {
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 rows={3}
-                placeholder={
-                  mediaType === "testimonial"
-                    ? "Tulis testimoni pengguna di sini."
-                    : "Teks singkat pendukung media ini (opsional)."
-                }
+                placeholder="Teks singkat pendukung foto ini (opsional)."
                 className="w-full rounded-xl bg-slate-900/80 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 resize-none"
               />
             </div>
@@ -431,8 +327,8 @@ export default function ManageMediaPage({ params }: PageProps) {
           </div>
 
           {mediaList.length === 0 ? (
-            <p className="text-sm text-slate-400">
-              Belum ada media untuk tempat ini. Tambahkan foto, video, atau testimonial dari form di kiri.
+              <p className="text-sm text-slate-400">
+              Belum ada foto untuk tempat ini. Tambahkan foto dari form di kiri.
             </p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -443,28 +339,22 @@ export default function ManageMediaPage({ params }: PageProps) {
                 >
                   {/* Preview */}
                   <div className="relative w-full h-32 bg-slate-800">
-                    {m.type === "photo" && m.url ? (
+                    {m.url ? (
                       <Image
                         src={m.url}
                         alt={m.caption || "media-photo"}
                         fill
                         className="object-cover"
                       />
-                    ) : m.type === "video" && m.url ? (
-                      <div className="flex h-full w-full items-center justify-center text-xs text-slate-200 px-3 text-center">
-                        <span>Video: {m.url}</span>
-                      </div>
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-sm text-slate-300 px-3 text-center">
-                        <span>Testimonial</span>
+                        <span>Belum ada preview</span>
                       </div>
                     )}
 
-                    <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] uppercase tracking-wide text-slate-200 flex items-center gap-1">
-                      {m.type === "photo" && <ImageIcon className="w-3 h-3" />}
-                      {m.type === "video" && <Video className="w-3 h-3" />}
-                      {m.type === "testimonial" && <Quote className="w-3 h-3" />}
-                      {m.type}
+                    <span className="absolute left-2 top-2 rounded-full bg-neutral-900/60 px-2 py-0.5 text-[10px] uppercase tracking-wide text-slate-200 flex items-center gap-1">
+                      <ImageIcon className="w-3 h-3" />
+                      Foto
                     </span>
                   </div>
 
